@@ -8,6 +8,9 @@ const authRoutes = require("./routes/auth.routes");
 
 const app = express();
 
+const categoryRoutes = require("./routes/category.routes");
+const itemRoutes = require("./routes/item.routes");
+
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
@@ -15,6 +18,9 @@ app.use(morgan("dev"));
 
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
+
+app.use("/api/categories", categoryRoutes);
+app.use("/api/items", itemRoutes);
 
 // 404 handler
 app.use((req, res) => {
