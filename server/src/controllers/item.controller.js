@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Item = require("../models/Item");
+const applyUserPrices = require("../utils/applyUserPrices"); // add at the top
 
 // Escape special characters so user input can't break (or abuse) the regex
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -37,7 +38,9 @@ exports.searchItems = async (req, res, next) => {
         a.name.localeCompare(b.name)
     );
 
-    res.json({ items });
+    const itemsWithPrices = await applyUserPrices(req.user._id, items);
+
+    res.json({ items: itemsWithPrices });
   } catch (err) {
     next(err);
   }

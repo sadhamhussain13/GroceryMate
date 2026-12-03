@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Category = require("../models/Category");
 const Item = require("../models/Item");
+const applyUserPrices = require("../utils/applyUserPrices"); // add at the top
 
 // GET /api/categories
 exports.getCategories = async (req, res, next) => {
@@ -43,7 +44,9 @@ exports.getCategoryItems = async (req, res, next) => {
       .sort({ name: 1 })
       .lean();
 
-    res.json({ category, items });
+    const itemsWithPrices = await applyUserPrices(req.user._id, items);
+
+    res.json({ category, items: itemsWithPrices });
   } catch (err) {
     next(err);
   }
