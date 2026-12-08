@@ -1,9 +1,12 @@
 import { Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useList } from "../context/ListContext";
 import BottomNav from "./BottomNav";
+import SelectionBar from "./SelectionBar";
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
+  const { toast } = useList();
 
   return (
     <div className="min-h-screen bg-green-50">
@@ -22,11 +25,18 @@ export default function AppLayout() {
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 py-5 pb-24">
+      <main className="max-w-3xl mx-auto px-4 py-5 pb-40">
         <Outlet />
       </main>
 
+      <SelectionBar />
       <BottomNav />
+
+      {toast && (
+        <div className="fixed top-16 inset-x-0 z-40 flex justify-center px-4">
+          <div className="bg-gray-900 text-white text-sm px-4 py-2 rounded-lg shadow">{toast}</div>
+        </div>
+      )}
     </div>
   );
 }

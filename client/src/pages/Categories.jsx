@@ -5,8 +5,10 @@ import SearchBar from "../components/SearchBar";
 import CategoryCard from "../components/CategoryCard";
 import ItemCard from "../components/ItemCard";
 import GridSkeleton from "../components/GridSkeleton";
+import { useList } from "../context/ListContext"; // add with the other imports
 
 export default function Categories() {
+  const { selectedMap, toggleItem } = useList();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -86,7 +88,13 @@ export default function Categories() {
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {results.map((item) => (
-                  <ItemCard key={item._id} item={item} showCategory />
+                  <ItemCard
+                    key={item._id}
+                    item={item}
+                    showCategory
+                    selected={selectedMap.has(item._id)}
+                    onToggle={() => toggleItem(item)}
+                  />
                 ))}
               </div>
             </>

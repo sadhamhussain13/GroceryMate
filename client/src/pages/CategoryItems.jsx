@@ -4,8 +4,10 @@ import api from "../api/axios";
 import SearchBar from "../components/SearchBar";
 import ItemCard from "../components/ItemCard";
 import GridSkeleton from "../components/GridSkeleton";
+import { useList } from "../context/ListContext";
 
 export default function CategoryItems() {
+  const { selectedMap, toggleItem } = useList();
   const { id } = useParams();
   const [category, setCategory] = useState(null);
   const [items, setItems] = useState([]);
@@ -50,7 +52,11 @@ export default function CategoryItems() {
 
       {!error && (
         <>
-          <SearchBar value={query} onChange={setQuery} placeholder={`Search in ${category?.name || "category"}…`} />
+          <SearchBar
+            value={query}
+            onChange={setQuery}
+            placeholder={`Search in ${category?.name || "category"}…`}
+          />
 
           <div className="mt-5">
             {loading ? (
@@ -59,9 +65,18 @@ export default function CategoryItems() {
               <p className="text-center text-gray-500 mt-10">No items match “{query}”</p>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {filtered.map((item) => (
-                  <ItemCard key={item._id} item={item} />
-                ))}
+                {filtered.map((item) => {
+                  const entry = selectedMap.get(item._id);
+                  return (
+                    <ItemCard
+                      key={item._id}
+                      // show your own price (e.g. ₹35) when the item is on your list
+                      item={entry ? { ...item, price: entry.price } : item}
+                      selected={!!entry}
+                      onToggle={() => toggleItem(item)}
+                    />
+                  );
+                })}
               </div>
             )}
           </div>
