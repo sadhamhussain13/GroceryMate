@@ -1,6 +1,6 @@
 const UserItemPrice = require("../models/UserItemPrice");
 
-// Adds `price` (the user's price if they set one, otherwise the default)
+// Adds `price` (the user's price if set, otherwise the default) and `isMine`
 module.exports = async (userId, items) => {
   if (items.length === 0) return items;
 
@@ -15,5 +15,6 @@ module.exports = async (userId, items) => {
     ...i,
     price: map.has(String(i._id)) ? map.get(String(i._id)) : i.defaultPrice,
     hasCustomPrice: map.has(String(i._id)),
+    isMine: Boolean(i.owner) && String(i.owner) === String(userId),
   }));
 };

@@ -8,20 +8,26 @@ const data = require("./data");
 (async () => {
   try {
     await connectDB();
+
+    // Drops the old indexes and builds the new per-owner ones
+    await Category.syncIndexes();
+    await Item.syncIndexes();
+
     let itemCount = 0;
 
     for (const [index, cat] of data.entries()) {
-      // Update if it exists, create if it doesn't (IDs stay stable)
       const category = await Category.findOneAndUpdate(
-        { name: cat.name },
-        { name: cat.name, icon: cat.icon, order: index },
+        { name: cat.name, owner: null },
+        { name: cat.name, icon: cat.icon, order: index, owner: null },
         { upsert: true, new: true, setDefaultsOnInsert: true }
       );
 
       const ops = cat.items.map(([name, icon, defaultPrice, unit]) => ({
         updateOne: {
-          filter: { category: category._id, name },
-          update: { $set: { name, icon, defaultPrice, unit, category: category._id, isActive: true } },
+          filter: { category: category._id, name, owner: null },
+          update: {
+            $set: { name, icon, defaultPrice, unit, category: category._id, owner: null, isActive: true },
+          },
           upsert: true,
         },
       }));

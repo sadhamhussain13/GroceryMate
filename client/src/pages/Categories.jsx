@@ -1,17 +1,23 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import useDebounce from "../hooks/useDebounce";
+import { useList } from "../context/ListContext";
+import { GRID } from "../utils/layout";
 import SearchBar from "../components/SearchBar";
 import CategoryCard from "../components/CategoryCard";
 import ItemCard from "../components/ItemCard";
 import GridSkeleton from "../components/GridSkeleton";
-import { useList } from "../context/ListContext"; // add with the other imports
+import AddItemModal from "../components/AddItemModal";
 
 export default function Categories() {
+  const navigate = useNavigate();
   const { selectedMap, toggleItem } = useList();
+
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showAdd, setShowAdd] = useState(false);
 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
@@ -55,7 +61,6 @@ export default function Categories() {
         if (!controller.signal.aborted) setSearching(false);
       });
 
-    // If the user types again, cancel the old request
     return () => controller.abort();
   }, [debounced]);
 
@@ -64,10 +69,21 @@ export default function Categories() {
 
   return (
     <div>
-      <SearchBar value={query} onChange={setQuery} placeholder="Search any item (tomato, milk, rice…)" />
+      <div className="flex items-center gap-3">
+        <div className="flex-1 max-w-xl">
+          <SearchBar value={query} onChange={setQuery} placeholder="Search any item (tomato, milk, rice…)" />
+        </div>
+        <button
+          onClick={() => setShowAdd(true)}
+          disabled={loading || categories.length === 0}
+          className="shrink-0 bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-4 py-3 rounded-xl disabled:opacity-50"
+        >
+          + Add item
+        </button>
+      </div>
 
       {error && (
-        <div className="mt-4 bg-red-50 text-red-700 rounded-lg p-3 text-sm flex justify-between">
+        <div className="mt-4 bg-red-50 text-red-700 rounded-lg p-3 text-sm flex justify-between max-w-xl">
           <span>{error}</span>
           {!isSearchMode && (
             <button onClick={loadCategories} className="underline">Retry</button>
@@ -86,7 +102,7 @@ export default function Categories() {
               <p className="text-sm text-gray-500 mb-3">
                 {results.length} result{results.length > 1 ? "s" : ""}
               </p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className={GRID}>
                 {results.map((item) => (
                   <ItemCard
                     key={item._id}
@@ -106,13 +122,22 @@ export default function Categories() {
           {loading ? (
             <GridSkeleton count={8} />
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className={GRID}>
               {categories.map((c) => (
                 <CategoryCard key={c._id} category={c} />
               ))}
             </div>
           )}
         </section>
+      )}
+
+      {showAdd && (
+        <AddItemModal
+          categories={categories}
+          onClose={() => setShowAdd(false)}
+          // After saving, open the category so the new item is right there to select
+          onSaved={({ category }) => navigate(`/category/${category._id}`)}
+        />
       )}
     </div>
   );
