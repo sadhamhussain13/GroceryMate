@@ -11,7 +11,7 @@ export default function MyList() {
 
   if (loading) {
     return (
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
         {[1, 2, 3].map((i) => (
           <div key={i} className="h-28 rounded-2xl bg-gray-200 animate-pulse" />
         ))}
@@ -37,30 +37,32 @@ export default function MyList() {
       <h2 className="text-2xl font-bold text-gray-800">My List</h2>
       <p className="text-gray-500">{monthLabel(list.month)}</p>
 
-      {/* Summary */}
-      <div className="mt-4 bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-500">Estimated total</p>
-          <p className="text-2xl font-bold text-green-700">{formatPrice(list.estimatedTotal)}</p>
+      {/* Summary + actions: side by side on laptop, stacked on mobile */}
+      <div className="mt-4 flex flex-col md:flex-row md:items-stretch gap-3">
+        <div className="flex-1 bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center justify-between">
+          <div>
+            <p className="text-sm text-gray-500">Estimated total</p>
+            <p className="text-2xl font-bold text-green-700">{formatPrice(list.estimatedTotal)}</p>
+          </div>
+          <p className="text-sm text-gray-500">
+            {list.itemCount} item{list.itemCount === 1 ? "" : "s"}
+          </p>
         </div>
-        <p className="text-sm text-gray-500">
-          {list.itemCount} item{list.itemCount === 1 ? "" : "s"}
-        </p>
-      </div>
 
-      <div className="mt-4 flex gap-3">
-        <Link
-          to="/"
-          className="flex-1 text-center bg-green-600 hover:bg-green-700 text-white font-medium py-2.5 rounded-lg"
-        >
-          + Add from categories
-        </Link>
-        <button
-          onClick={() => setShowModal(true)}
-          className="flex-1 border border-green-600 text-green-700 font-medium py-2.5 rounded-lg hover:bg-green-50"
-        >
-          + Custom item
-        </button>
+        <div className="flex gap-3 md:w-96">
+          <Link
+            to="/"
+            className="flex-1 flex items-center justify-center text-center text-sm bg-green-600 hover:bg-green-700 text-white font-medium py-2.5 rounded-lg"
+          >
+            + Add from categories
+          </Link>
+          <button
+            onClick={() => setShowModal(true)}
+            className="flex-1 text-sm border border-green-600 text-green-700 font-medium py-2.5 rounded-lg hover:bg-green-50"
+          >
+            + Custom item
+          </button>
+        </div>
       </div>
 
       {list.items.length === 0 ? (
@@ -71,7 +73,8 @@ export default function MyList() {
         </div>
       ) : (
         <>
-          <div className="mt-5 space-y-3">
+          {/* 1 column mobile, 2 tablet, 3 laptop */}
+          <div className="mt-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             {list.items.map((entry) => (
               <ListRow
                 key={entry._id}

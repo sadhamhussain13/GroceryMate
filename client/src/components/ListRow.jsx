@@ -25,7 +25,7 @@ export default function ListRow({ entry, onQuantity, onPrice, onRemove }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+    <div className="h-full bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
       <div className="flex items-start gap-3">
         <span className="text-3xl">{entry.icon}</span>
 
